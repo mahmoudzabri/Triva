@@ -1,5 +1,5 @@
-import { ArrowLeft, Eye, Image as ImageIcon } from "lucide-react";
-import { useMemo, useState } from "react";
+import { ArrowLeft, Eye, Image as ImageIcon, Shuffle } from "lucide-react";
+import { useEffect, useMemo, useState } from "react";
 import Scoreboard from "./Scoreboard.jsx";
 import Timer from "./Timer.jsx";
 
@@ -9,6 +9,8 @@ export default function QuestionScreen({
   subtractWrong,
   scoreboardProps,
   onPlaySound,
+  canChangeQuestion,
+  onChangeQuestion,
   onCorrect,
   onNobody,
   onWrong,
@@ -17,6 +19,12 @@ export default function QuestionScreen({
   const [answerVisible, setAnswerVisible] = useState(false);
   const [fullImageVisible, setFullImageVisible] = useState(false);
   const [wrongTeams, setWrongTeams] = useState([]);
+
+  useEffect(() => {
+    setAnswerVisible(false);
+    setFullImageVisible(false);
+    setWrongTeams([]);
+  }, [question.id]);
 
   const stealTeams = useMemo(
     () =>
@@ -46,7 +54,7 @@ export default function QuestionScreen({
   return (
     <section className="game-layout">
       <div className="question-panel">
-        <Timer seconds={30} onEnd={() => onPlaySound("timer")} />
+        <Timer key={question.id} seconds={10} autoStart onEnd={() => onPlaySound("timer")} />
 
         <div className="question-card">
           <p className="question-meta">{question.category} for {question.points}</p>
@@ -68,9 +76,14 @@ export default function QuestionScreen({
           )}
 
           {!answerVisible ? (
-            <button className="primary-button" type="button" onClick={() => setAnswerVisible(true)}>
-              <Eye size={20} /> Show Answer
-            </button>
+            <div className="question-actions">
+              <button className="primary-button" type="button" onClick={() => setAnswerVisible(true)}>
+                <Eye size={20} /> Show Answer
+              </button>
+              <button className="soft-button" type="button" disabled={!canChangeQuestion} onClick={onChangeQuestion}>
+                <Shuffle size={18} /> Change Question
+              </button>
+            </div>
           ) : (
             <div className="answer-panel">
               <p className="eyebrow">Answer</p>

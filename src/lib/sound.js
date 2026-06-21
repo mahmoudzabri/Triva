@@ -13,7 +13,6 @@ export function playTone(name, muted) {
   const presets = {
     correct: [660, 880, 1040],
     wrong: [260, 180],
-    wheel: [330, 440, 550, 660],
     timer: [880, 660, 440]
   };
   const notes = presets[name] || presets.correct;

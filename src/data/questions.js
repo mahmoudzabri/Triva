@@ -1,9 +1,11 @@
+import { extraQuestionsByCategory } from "./questionBankExtras.js";
+
 export const POINT_VALUES = [100, 100, 300, 300, 500, 500];
 
 const categoryImage = "/images/category-placeholder.svg";
 const questionImage = "/images/question-placeholder.svg";
 
-export const categories = [
+export const categories = addQuestionBankExtras([
   {
     id: "general-knowledge",
     category: "General Knowledge",
@@ -15,6 +17,32 @@ export const categories = [
       { points: 300, type: "text", question: "What is the largest ocean on Earth?", answer: "The Pacific Ocean", difficulty: "medium" },
       { points: 500, type: "text", question: "What is the only number that has the same number of letters as its value in English?", answer: "Four", difficulty: "hard" },
       { points: 500, type: "text", question: "Which element has the chemical symbol W?", answer: "Tungsten", difficulty: "hard" }
+    ]
+  },
+  {
+    id: "general-knowledge-2",
+    category: "General Knowledge 2",
+    image: categoryImage,
+    questions: [
+      { points: 100, type: "text", question: "What is the color of an emerald?", answer: "Green", difficulty: "easy" },
+      { points: 100, type: "text", question: "How many wheels does a bicycle usually have?", answer: "Two", difficulty: "easy" },
+      { points: 300, type: "text", question: "What is the largest mammal in the world?", answer: "Blue whale", difficulty: "medium" },
+      { points: 300, type: "text", question: "Which month has Valentine's Day?", answer: "February", difficulty: "medium" },
+      { points: 500, type: "text", question: "What is the capital city of New Zealand?", answer: "Wellington", difficulty: "hard" },
+      { points: 500, type: "text", question: "What is the smallest prime number?", answer: "2", difficulty: "hard" }
+    ]
+  },
+  {
+    id: "general-knowledge-3",
+    category: "General Knowledge 3",
+    image: categoryImage,
+    questions: [
+      { points: 100, type: "text", question: "What do you call frozen water?", answer: "Ice", difficulty: "easy" },
+      { points: 100, type: "text", question: "How many hours are in one day?", answer: "24", difficulty: "easy" },
+      { points: 300, type: "text", question: "Which country invented pizza as we know it today?", answer: "Italy", difficulty: "medium" },
+      { points: 300, type: "text", question: "What is the currency of the United Kingdom?", answer: "Pound sterling", difficulty: "medium" },
+      { points: 500, type: "text", question: "What is the largest internal organ in the human body?", answer: "The liver", difficulty: "hard" },
+      { points: 500, type: "text", question: "Which famous playwright wrote Macbeth?", answer: "William Shakespeare", difficulty: "hard" }
     ]
   },
   {
@@ -139,12 +167,12 @@ export const categories = [
     category: "Flags & Countries",
     image: categoryImage,
     questions: [
-      { points: 100, type: "text", question: "Which country's flag is red with a white maple leaf?", answer: "Canada", difficulty: "easy" },
-      { points: 100, type: "text", question: "Which country has a flag with a red circle on a white background?", answer: "Japan", difficulty: "easy" },
-      { points: 300, type: "image", question: "This placeholder represents a blue, white, and red tricolor flag. Name one country with those colors.", image: questionImage, answer: "France, Russia, Netherlands, or another valid country", difficulty: "medium" },
-      { points: 300, type: "text", question: "Which country has a cedar tree on its flag?", answer: "Lebanon", difficulty: "medium" },
-      { points: 500, type: "text", question: "Which country's flag has a dragon on it?", answer: "Bhutan", difficulty: "hard" },
-      { points: 500, type: "text", question: "Which two colors appear on the flag of Vietnam?", answer: "Red and yellow", difficulty: "hard" }
+      { points: 100, type: "image", question: "Which country has this flag?", image: "/images/flags/ca.png", answer: "Canada", difficulty: "easy" },
+      { points: 100, type: "image", question: "Which country has this flag?", image: "/images/flags/jp.png", answer: "Japan", difficulty: "easy" },
+      { points: 300, type: "image", question: "Which country has this cedar tree flag?", image: "/images/flags/lb.png", answer: "Lebanon", difficulty: "medium" },
+      { points: 300, type: "image", question: "Which country has this flag?", image: "/images/flags/br.png", answer: "Brazil", difficulty: "medium" },
+      { points: 500, type: "image", question: "Which country has this dragon flag?", image: "/images/flags/bt.png", answer: "Bhutan", difficulty: "hard" },
+      { points: 500, type: "image", question: "Which country has this flag?", image: "/images/flags/vn.png", answer: "Vietnam", difficulty: "hard" }
     ]
   },
   {
@@ -225,7 +253,14 @@ export const categories = [
       { points: 500, type: "zoom", question: "Guess the full object from the close-up texture.", zoomedImage: "/images/zoom-close.svg", fullImage: "/images/zoom-full.svg", answer: "A replacement image of your choice", difficulty: "hard" }
     ]
   }
-];
+]);
+
+function addQuestionBankExtras(categoryList) {
+  return categoryList.map((category) => ({
+    ...category,
+    questions: [...category.questions, ...(extraQuestionsByCategory[category.id] || [])]
+  }));
+}
 
 export function getQuestionById(questionId) {
   for (const category of categories) {

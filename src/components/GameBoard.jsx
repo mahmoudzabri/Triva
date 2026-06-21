@@ -14,7 +14,7 @@ export default function GameBoard({ categories, usedQuestionIds, scoreboardProps
 
               <div className="point-stack">
                 {category.questions.map((question, index) => {
-                  const questionId = `${category.id}-${index}`;
+                  const questionId = question.id || `${category.id}-${index}`;
                   const used = usedQuestionIds.includes(questionId);
                   return (
                     <button

@@ -29,6 +29,11 @@ Each category has six questions using these point values:
 100, 100, 300, 300, 500, 500
 ```
 
+The data file can hold more than six questions per category. Each new game
+randomly chooses two `100`, two `300`, and two `500` questions from the selected
+category's test bank, then saves that board in localStorage so refreshes do not
+reshuffle the current game.
+
 Image placeholders live in:
 
 ```text
@@ -36,6 +41,18 @@ public/images/
 ```
 
 Replace those files or update the image paths in `src/data/questions.js` to use your own uploaded images.
+
+Flag images copied from the country dataset live in:
+
+```text
+public/images/flags/
+```
+
+The English country-name list is stored at:
+
+```text
+src/data/country-assets/countries.json
+```
 
 ## Features
 
@@ -47,5 +64,6 @@ Replace those files or update the image paths in `src/data/questions.js` to use 
 - Question screen with 30-second timer controls
 - Text, image, and zoom-image question types
 - Show-answer flow with correct, nobody, wrong-penalty, and steal options
-- Double points, spin wheel, skip opponent, and steal question power-ups
+- Double points, skip opponent, and steal question power-ups
+- Change Question action for swapping a clue with another same-value clue from the same category test bank
 - Mute, fullscreen, reset game, and new game controls

@@ -1,9 +1,9 @@
 import { Pause, Play, RotateCcw } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 
-export default function Timer({ seconds = 30, onEnd }) {
+export default function Timer({ seconds = 10, autoStart = true, onEnd }) {
   const [timeLeft, setTimeLeft] = useState(seconds);
-  const [running, setRunning] = useState(false);
+  const [running, setRunning] = useState(autoStart);
   const firedRef = useRef(false);
 
   useEffect(() => {
@@ -24,7 +24,7 @@ export default function Timer({ seconds = 30, onEnd }) {
 
   function resetTimer() {
     firedRef.current = false;
-    setRunning(false);
+    setRunning(autoStart);
     setTimeLeft(seconds);
   }
 

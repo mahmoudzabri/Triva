@@ -8,7 +8,6 @@ export default function Scoreboard({
   onScoreChange,
   onNameChange,
   onDouble,
-  onWheel,
   onSkip,
   onSteal,
   onSwitchTurn,
@@ -54,7 +53,7 @@ export default function Scoreboard({
             {team.stealReady && <span className="status-badge">Steal ready</span>}
           </div>
 
-          <PowerUps team={team} onDouble={onDouble} onWheel={onWheel} onSkip={onSkip} onSteal={onSteal} />
+          <PowerUps team={team} onDouble={onDouble} onSkip={onSkip} onSteal={onSteal} />
         </section>
       ))}
     </aside>
