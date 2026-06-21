@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="450" viewBox="0 0 800 450" role="img" aria-label="Trivia category placeholder">
+  <rect width="800" height="450" fill="#0f9ec9"/>
+  <path d="M0 330 C140 250 260 390 420 300 C560 220 660 260 800 190 L800 450 L0 450 Z" fill="#18c6d6"/>
+  <circle cx="640" cy="100" r="72" fill="#ffd24a"/>
+  <circle cx="180" cy="150" r="96" fill="#eafaff" opacity=".25"/>
+  <rect x="80" y="72" width="380" height="64" rx="18" fill="#ffffff" opacity=".2"/>
+  <rect x="80" y="162" width="280" height="34" rx="14" fill="#ffffff" opacity=".24"/>
+  <rect x="80" y="218" width="330" height="34" rx="14" fill="#ffffff" opacity=".18"/>
+  <path d="M544 196 h90 a34 34 0 0 1 0 68 h-90 a34 34 0 0 1 0-68 Z" fill="#083f5c" opacity=".35"/>
+  <text x="400" y="382" text-anchor="middle" font-family="Arial, sans-serif" font-size="54" font-weight="800" fill="#ffffff">TRIVIA</text>
+</svg>
