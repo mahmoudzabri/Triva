@@ -21,6 +21,7 @@ export default function GameBoard({ categories, usedQuestionIds, scoreboardProps
                       className={`point-card ${used ? "used" : ""}`}
                       key={questionId}
                       type="button"
+                      data-question-id={questionId}
                       disabled={used}
                       onClick={() => onQuestionSelect(questionId)}
                     >

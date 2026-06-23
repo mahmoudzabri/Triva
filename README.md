@@ -29,10 +29,10 @@ Each category has six questions using these point values:
 100, 100, 300, 300, 500, 500
 ```
 
-The data file can hold more than six questions per category. Each new game
-randomly chooses two `100`, two `300`, and two `500` questions from the selected
-category's test bank, then saves that board in localStorage so refreshes do not
-reshuffle the current game.
+Every category contains at least 20 questions at each point level. A new game
+shuffles each point-level bank separately and chooses two unique `100`, two
+unique `300`, and two unique `500` questions. Refreshing during an active game
+keeps the current board, while New Game and Reset clear it before the next draw.
 
 Image placeholders live in:
 
@@ -54,6 +54,21 @@ The English country-name list is stored at:
 src/data/country-assets/countries.json
 ```
 
+The `Guess the Car Logo` category contains 100 locally stored logo questions in:
+
+```text
+public/images/car-logos/
+```
+
+The source list and difficulty tiers are in `src/data/carLogoQuestions.js`. Logo
+assets came from the MIT-licensed
+[`filippofilip95/car-logos-dataset`](https://github.com/filippofilip95/car-logos-dataset);
+individual trademarks and logos remain the property of their respective owners.
+
+The `Highlighted Country` category uses `react-simple-maps` and the bundled
+`world-atlas` package to render 85 offline map questions. Country lists and
+difficulty tiers are stored in `src/data/highlightedCountryQuestions.js`.
+
 ## Features
 
 - Six-category setup screen from a larger category list
@@ -61,7 +76,7 @@ src/data/country-assets/countries.json
 - Editable team names and manual score controls
 - Current turn indicator with manual switching
 - LocalStorage persistence
-- Question screen with 30-second timer controls
+- Question screen with an auto-starting 10-second timer
 - Text, image, and zoom-image question types
 - Show-answer flow with correct, nobody, wrong-penalty, and steal options
 - Double points, skip opponent, and steal question power-ups

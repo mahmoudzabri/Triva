@@ -1,6 +1,10 @@
 import { extraQuestionsByCategory } from "./questionBankExtras.js";
+import { carLogoQuestions } from "./carLogoQuestions.js";
+import { expandedQuestionsByCategory } from "./expandedQuestionBanks.js";
+import { highlightedCountryQuestions } from "./highlightedCountryQuestions.js";
 
 export const POINT_VALUES = [100, 100, 300, 300, 500, 500];
+const POINT_OVERRIDE_SEPARATOR = "@";
 
 const categoryImage = "/images/category-placeholder.svg";
 const questionImage = "/images/question-placeholder.svg";
@@ -176,6 +180,12 @@ export const categories = addQuestionBankExtras([
     ]
   },
   {
+    id: "highlighted-country",
+    category: "Highlighted Country",
+    image: categoryImage,
+    questions: highlightedCountryQuestions
+  },
+  {
     id: "cars",
     category: "Cars",
     image: categoryImage,
@@ -187,6 +197,12 @@ export const categories = addQuestionBankExtras([
       { points: 500, type: "text", question: "Which Mazda race car used a famous four-rotor engine?", answer: "Mazda 787B", difficulty: "hard" },
       { points: 500, type: "text", question: "What does ABS stand for in car braking systems?", answer: "Anti-lock Braking System", difficulty: "hard" }
     ]
+  },
+  {
+    id: "car-logos",
+    category: "Guess the Car Logo",
+    image: "/images/car-logos/ferrari.png",
+    questions: carLogoQuestions
   },
   {
     id: "brands-logos",
@@ -258,16 +274,41 @@ export const categories = addQuestionBankExtras([
 function addQuestionBankExtras(categoryList) {
   return categoryList.map((category) => ({
     ...category,
-    questions: [...category.questions, ...(extraQuestionsByCategory[category.id] || [])]
+    questions: [
+      ...category.questions,
+      ...(extraQuestionsByCategory[category.id] || []),
+      ...(expandedQuestionsByCategory[category.id] || [])
+    ]
   }));
 }
 
 export function getQuestionById(questionId) {
+  const [sourceQuestionId, pointOverride] = questionId.split(POINT_OVERRIDE_SEPARATOR);
+
   for (const category of categories) {
-    const question = category.questions.find((item, index) => `${category.id}-${index}` === questionId);
+    const question = category.questions.find((item, index) => `${category.id}-${index}` === sourceQuestionId);
     if (question) {
-      return { ...question, id: questionId, categoryId: category.id, category: category.category };
+      return {
+        ...question,
+        id: questionId,
+        sourceQuestionId,
+        sourcePoints: question.points,
+        points: pointOverride ? Number(pointOverride) : question.points,
+        categoryId: category.id,
+        category: category.category
+      };
     }
   }
   return null;
+}
+
+export function createQuestionId(sourceQuestionId, points) {
+  const question = getQuestionById(sourceQuestionId);
+  return question && question.points !== points
+    ? `${sourceQuestionId}${POINT_OVERRIDE_SEPARATOR}${points}`
+    : sourceQuestionId;
+}
+
+export function getSourceQuestionId(questionId) {
+  return questionId.split(POINT_OVERRIDE_SEPARATOR)[0];
 }

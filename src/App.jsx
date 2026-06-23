@@ -3,8 +3,19 @@ import { Maximize2, RotateCcw, Volume2, VolumeX } from "lucide-react";
 import CategorySelection from "./components/CategorySelection.jsx";
 import GameBoard from "./components/GameBoard.jsx";
 import QuestionScreen from "./components/QuestionScreen.jsx";
-import { POINT_VALUES, categories, getQuestionById } from "./data/questions.js";
-import { clearGameState, loadGameState, saveGameState } from "./lib/storage.js";
+import {
+  POINT_VALUES,
+  categories,
+  getQuestionById,
+  getSourceQuestionId
+} from "./data/questions.js";
+import {
+  clearGameState,
+  loadGameState,
+  loadLastBoard,
+  saveGameState,
+  saveLastBoard
+} from "./lib/storage.js";
 import { playTone } from "./lib/sound.js";
 
 const initialState = {
@@ -38,37 +49,97 @@ const initialState = {
   ]
 };
 
-function createBoardQuestionIds(categoryIds) {
-  return categoryIds.reduce((board, categoryId) => {
+function createTimeSeededRandom() {
+  const cryptoSeed = globalThis.crypto?.getRandomValues
+    ? globalThis.crypto.getRandomValues(new Uint32Array(1))[0]
+    : 0;
+  let seed = (Date.now() ^ Math.floor(globalThis.performance?.now?.() || 0) ^ cryptoSeed) >>> 0;
+
+  return () => {
+    seed += 0x6d2b79f5;
+    let value = seed;
+    value = Math.imul(value ^ (value >>> 15), value | 1);
+    value ^= value + Math.imul(value ^ (value >>> 7), value | 61);
+    return ((value ^ (value >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+function shuffle(items, random) {
+  const shuffled = [...items];
+  for (let index = shuffled.length - 1; index > 0; index -= 1) {
+    const swapIndex = Math.floor(random() * (index + 1));
+    [shuffled[index], shuffled[swapIndex]] = [shuffled[swapIndex], shuffled[index]];
+  }
+  return shuffled;
+}
+
+function drawCategoryQuestionIds(category, random) {
+  const selectedBankKeys = new Set();
+
+  return [...new Set(POINT_VALUES)].flatMap((points) => {
+    const count = POINT_VALUES.filter((value) => value === points).length;
+    const available = shuffle(
+      category.questions
+        .map((question, index) => ({
+          question,
+          sourceId: `${category.id}-${index}`,
+          bankKey: question.bankKey || `${category.id}-${index}`
+        }))
+        .filter(({ question }) => question.points === points),
+      random
+    );
+
+    const selected = [];
+    for (const candidate of available) {
+      if (selectedBankKeys.has(candidate.bankKey)) continue;
+      selectedBankKeys.add(candidate.bankKey);
+      selected.push(candidate.sourceId);
+      if (selected.length === count) break;
+    }
+    return selected;
+  });
+}
+
+function getQuestionSetSignature(questionIds) {
+  return questionIds.map(getSourceQuestionId).sort().join("|");
+}
+
+function createBoardQuestionIds(categoryIds, previousBoard = {}) {
+  const random = createTimeSeededRandom();
+
+  const board = categoryIds.reduce((nextBoard, categoryId) => {
     const category = categories.find((item) => item.id === categoryId);
-    const selectedIds = new Set();
+    if (!category) return nextBoard;
 
-    board[categoryId] = POINT_VALUES.map((points) => {
-      if (!category) return null;
-      const available = category.questions
-        .map((question, index) => ({ question, id: `${category.id}-${index}` }))
-        .filter(({ question, id }) => question.points === points && !selectedIds.has(id));
-      const fallback = category.questions
-        .map((question, index) => ({ question, id: `${category.id}-${index}` }))
-        .filter(({ question }) => question.points === points);
-      const pool = available.length ? available : fallback;
-      const choice = pool[Math.floor(Math.random() * pool.length)];
-      if (choice) selectedIds.add(choice.id);
-      return choice?.id || null;
-    }).filter(Boolean);
+    const previousSignature = getQuestionSetSignature(previousBoard[categoryId] || []);
+    let questionIds = [];
 
-    return board;
+    for (let attempt = 0; attempt < 8; attempt += 1) {
+      questionIds = drawCategoryQuestionIds(category, random);
+      if (getQuestionSetSignature(questionIds) !== previousSignature) break;
+    }
+
+    nextBoard[categoryId] = questionIds;
+
+    return nextBoard;
   }, {});
+
+  console.log("[Trivia Showdown] Generated randomized board:", board);
+  return board;
 }
 
 function normalizeState(state) {
+  const selectedCategoryIds = state.selectedCategoryIds || [];
+  const hasSavedBoard =
+    state.boardQuestionIds && Object.keys(state.boardQuestionIds).length > 0;
+
   return {
     ...initialState,
     ...state,
-    boardQuestionIds:
-      state.boardQuestionIds && Object.keys(state.boardQuestionIds).length
-        ? state.boardQuestionIds
-        : createBoardQuestionIds(state.selectedCategoryIds || []),
+    selectedCategoryIds,
+    boardQuestionIds: hasSavedBoard
+      ? state.boardQuestionIds
+      : createBoardQuestionIds(selectedCategoryIds),
     teams: initialState.teams.map((team) => {
       const savedTeam = (state.teams || []).find((saved) => saved.id === team.id) || {};
       return {
@@ -119,11 +190,14 @@ export default function App() {
   }
 
   function startGame(categoryIds) {
+    const boardQuestionIds = createBoardQuestionIds(categoryIds, loadLastBoard());
+    saveLastBoard(boardQuestionIds);
+
     setGame((current) => ({
       ...initialState,
       muted: current.muted,
       selectedCategoryIds: categoryIds,
-      boardQuestionIds: createBoardQuestionIds(categoryIds),
+      boardQuestionIds,
       phase: "board"
     }));
   }
@@ -141,14 +215,35 @@ export default function App() {
     if (!category) return null;
 
     const boardQuestionIds = Object.values(state.boardQuestionIds).flat();
-    const blockedIds = new Set([...boardQuestionIds, ...state.usedQuestionIds, state.currentQuestionId]);
+    const blockedSourceIds = new Set(
+      [...boardQuestionIds, ...state.usedQuestionIds, state.currentQuestionId]
+        .filter(Boolean)
+        .map(getSourceQuestionId)
+    );
+    const blockedBankKeys = new Set(
+      [...boardQuestionIds, ...state.usedQuestionIds, state.currentQuestionId]
+        .filter(Boolean)
+        .map((questionId) => getQuestionById(questionId))
+        .filter(Boolean)
+        .map((item) => item.bankKey || item.sourceQuestionId)
+    );
 
     const available = category.questions
-      .map((item, index) => ({ item, id: `${category.id}-${index}` }))
-      .filter(({ item, id }) => item.points === question.points && !blockedIds.has(id));
+      .map((item, index) => ({
+        item,
+        sourceId: `${category.id}-${index}`,
+        bankKey: item.bankKey || `${category.id}-${index}`
+      }))
+      .filter(({ item, sourceId, bankKey }) =>
+        item.points === question.points &&
+        !blockedSourceIds.has(sourceId) &&
+        !blockedBankKeys.has(bankKey)
+      );
 
     if (!available.length) return null;
-    return available[Math.floor(Math.random() * available.length)].id;
+    const random = createTimeSeededRandom();
+    const replacement = shuffle(available, random)[0];
+    return replacement.sourceId;
   }
 
   function changeCurrentQuestion() {
@@ -292,6 +387,7 @@ export default function App() {
 
   function newGame() {
     if (!window.confirm("Start a new game and return to category selection?")) return;
+    clearGameState();
     setGame((current) => ({ ...initialState, muted: current.muted, phase: "setup" }));
   }
 

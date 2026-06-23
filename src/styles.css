@@ -530,6 +530,38 @@ button:disabled {
   background: #ffffff;
 }
 
+.country-map {
+  width: min(800px, 100%);
+  overflow: hidden;
+  border: 8px solid rgba(255, 255, 255, 0.74);
+  border-radius: 8px;
+  background: #eef9fc;
+}
+
+.country-map svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.highlighted-country {
+  filter: drop-shadow(0 0 5px rgba(255, 210, 74, 0.9));
+}
+
+.country-locator-ring {
+  fill: rgba(255, 255, 255, 0.18);
+  stroke: #9b6500;
+  stroke-width: 2;
+  vector-effect: non-scaling-stroke;
+}
+
+.country-locator-dot {
+  fill: #7a4f00;
+  stroke: #ffffff;
+  stroke-width: 1;
+  vector-effect: non-scaling-stroke;
+}
+
 .zoom-frame {
   display: grid;
   gap: 12px;

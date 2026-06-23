@@ -1,5 +1,6 @@
 import { ArrowLeft, Eye, Image as ImageIcon, Shuffle } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
+import HighlightedCountryMap from "./HighlightedCountryMap.jsx";
 import Scoreboard from "./Scoreboard.jsx";
 import Timer from "./Timer.jsx";
 
@@ -61,6 +62,10 @@ export default function QuestionScreen({
           <h2>{question.question}</h2>
 
           {question.type === "image" && <img className="question-image" src={question.image} alt="Question visual" />}
+
+          {question.type === "highlighted-country" && (
+            <HighlightedCountryMap countryId={question.countryId} />
+          )}
 
           {question.type === "zoom" && (
             <div className="zoom-frame">

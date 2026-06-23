@@ -1,0 +1,110 @@
+const easyCountries = [
+  ["Jordan", "400"],
+  ["Saudi Arabia", "682"],
+  ["Egypt", "818"],
+  ["Qatar", "634"],
+  ["United Arab Emirates", "784"],
+  ["Turkey", "792"],
+  ["France", "250"],
+  ["Germany", "276"],
+  ["Italy", "380"],
+  ["Spain", "724"],
+  ["United Kingdom", "826"],
+  ["United States", "840"],
+  ["Canada", "124"],
+  ["Brazil", "076"],
+  ["Argentina", "032"],
+  ["Mexico", "484"],
+  ["Japan", "392"],
+  ["China", "156"],
+  ["India", "356"],
+  ["Australia", "036"],
+  ["Russia", "643"],
+  ["South Korea", "410"],
+  ["Morocco", "504"],
+  ["Iraq", "368"],
+  ["Iran", "364"],
+  ["Lebanon", "422"],
+  ["Palestine", "275"],
+  ["Greece", "300"],
+  ["South Africa", "710"],
+  ["Ukraine", "804"]
+];
+
+const mediumCountries = [
+  ["Algeria", "012"],
+  ["Syria", "760"],
+  ["Kuwait", "414"],
+  ["Oman", "512"],
+  ["Bahrain", "048"],
+  ["Yemen", "887"],
+  ["Tunisia", "788"],
+  ["Libya", "434"],
+  ["Sudan", "729"],
+  ["Netherlands", "528"],
+  ["Belgium", "056"],
+  ["Portugal", "620"],
+  ["Sweden", "752"],
+  ["Norway", "578"],
+  ["Denmark", "208"],
+  ["Finland", "246"],
+  ["Switzerland", "756"],
+  ["Austria", "040"],
+  ["Poland", "616"],
+  ["Pakistan", "586"],
+  ["Indonesia", "360"],
+  ["Malaysia", "458"],
+  ["Thailand", "764"],
+  ["Vietnam", "704"],
+  ["Nigeria", "566"],
+  ["Kenya", "404"],
+  ["Ethiopia", "231"],
+  ["Colombia", "170"],
+  ["Chile", "152"],
+  ["Peru", "604"]
+];
+
+const hardCountries = [
+  ["Singapore", "702"],
+  ["Philippines", "608"],
+  ["Bangladesh", "050"],
+  ["Nepal", "524"],
+  ["Sri Lanka", "144"],
+  ["Kazakhstan", "398"],
+  ["Uzbekistan", "860"],
+  ["Afghanistan", "004"],
+  ["Azerbaijan", "031"],
+  ["Georgia", "268"],
+  ["Armenia", "051"],
+  ["Iceland", "352"],
+  ["Luxembourg", "442"],
+  ["Bulgaria", "100"],
+  ["Slovakia", "703"],
+  ["Slovenia", "705"],
+  ["Bosnia and Herzegovina", "070"],
+  ["Albania", "008"],
+  ["North Macedonia", "807"],
+  ["Montenegro", "499"],
+  ["Ghana", "288"],
+  ["Senegal", "686"],
+  ["Tanzania", "834"],
+  ["Angola", "024"],
+  ["Zimbabwe", "716"]
+];
+
+function createCountryQuestion([answer, countryId], points, difficulty) {
+  return {
+    points,
+    type: "highlighted-country",
+    question: "What country is highlighted?",
+    answer,
+    countryId,
+    difficulty
+  };
+}
+
+export const highlightedCountryQuestions = [
+  ...easyCountries.map((country) => createCountryQuestion(country, 100, "easy")),
+  ...mediumCountries.map((country) => createCountryQuestion(country, 300, "medium")),
+  ...hardCountries.map((country) => createCountryQuestion(country, 500, "hard"))
+];
